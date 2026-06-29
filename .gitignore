@@ -1,0 +1,15 @@
+# Your real, generated stats — NEVER commit these
+web/data.js
+stats.json
+
+# Never commit a copy of a Messages database
+chat.db
+*.db
+*.db-wal
+*.db-shm
+
+# OS / tooling cruft
+.DS_Store
+__pycache__/
+*.pyc
+.netlify

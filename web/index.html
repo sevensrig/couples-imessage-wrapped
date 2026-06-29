@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>a year of us ♡</title>
+
+<!-- Google Fonts: Marcellus (headings) + Lato (body) -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Lato:ital,wght@0,300;0,400;0,700;1,400&display=swap" rel="stylesheet" />
+
+<!-- Stats live in data.js (right next to this file), exposed as `const STATS`.
+     Loaded with a cache-buster at the bottom of <body> so a stale cached
+     copy can never blank the page. -->
+
+
+<style>
+  :root {
+    --cream:  #FAF7F2;  /* background */
+    --rose:   #C9857A;  /* dusty rose — accent / progress */
+    --taupe:  #A07860;  /* warm taupe */
+    --blush:  #F2D4CC;  /* soft blush */
+    --ink:    #4A3F3A;  /* warm near-black for text */
+    /* expanded warm palette — used for motion graphics & per-slide accents */
+    --gold:   #D9A86C;  /* warm amber */
+    --sage:   #9CAE94;  /* soft sage green */
+    --mauve:  #B58392;  /* dusty mauve */
+    --terra:  #CC7B5E;  /* terracotta */
+    --sky:    #8FAEC2;  /* dusty sky blue */
+    --plum:   #8E6C88;  /* muted plum */
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; }
+
+  body {
+    background: var(--ink);
+    font-family: 'Lato', system-ui, sans-serif;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Phone-shaped story stage; fills the screen on mobile. */
+  #stage {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    height: 100%;
+    max-height: 100vh;
+    background: var(--cream);
+    overflow: hidden;
+  }
+
+  /* ---------- Desktop / large screens ---------- */
+  /* Fill the whole viewport (no phone-shaped card). */
+  @media (min-width: 480px) {
+    #stage { max-width: none; border-radius: 0; }
+    /* the click zones read as interactive on a desktop pointer */
+    #nav .prev, #nav .next { cursor: pointer; }
+  }
+
+  /* Scale the content up on a roomy screen so the full stage feels full. */
+  @media (min-width: 760px) {
+    .slide { padding: 84px 48px 76px; }
+    .heading { font-size: clamp(36px, 4.6vw, 60px); max-width: 22ch; }
+    .subtext { font-size: clamp(18px, 1.9vw, 28px); max-width: 32ch; }
+    .bignum { font-size: clamp(110px, 13vw, 190px); }
+    .pair .bignum { font-size: clamp(80px, 9vw, 130px); }
+    .label { font-size: 14px; letter-spacing: 3px; }
+    .breakdown { gap: 56px; }
+    .breakdown .b-num { font-size: 44px; }
+    .date-text { font-size: 22px; }
+    .total-combined .tc-num { font-size: clamp(52px, 6vw, 84px); }
+    .peak-caption { font-size: 30px; }
+
+    .chart { max-width: 620px; height: 300px; }
+    .chart-axis { max-width: 620px; }
+    .chart-axis .tick { font-size: 13px; }
+
+    .emoji-row { max-width: 600px; gap: 34px 44px; }
+    .emoji-glyph { font-size: clamp(58px, 6vw, 84px); }
+    .emoji-count { font-size: 16px; }
+
+    .cards { max-width: 520px; }
+    .card { font-size: 26px; padding: 20px 28px; }
+
+    .wc-title { font-size: clamp(30px, 3.4vw, 46px); }
+    .wc { max-width: 600px; height: 480px; }
+
+    /* resize the stack via dimensions (transform would fight the bob anim) */
+    .photo-stack { width: 120px; height: 92px; }
+    .photo-stack .ph { width: 72px; height: 60px; margin: -30px 0 0 -36px; }
+    .photo-stack .ph::after { width: 12px; height: 12px; top: 9px; right: 11px; }
+    .byte-text { font-size: 32px; }
+    .byte-text span { font-size: 20px; }
+
+    .clock { width: 132px; height: 132px; }
+    .clock .hand.minute { height: 50px; }
+    .clock .hand.hour { height: 35px; }
+
+    .chat-icon { width: 116px; height: 96px; margin-bottom: 28px; }
+  }
+
+  /* ---------- Motion background: big flowing color blobs (Spotify-Wrapped) --- */
+  /* Large, heavily-blurred blobs that slowly drift & scale across the whole
+     screen. vmax sizing keeps them screen-filling on mobile AND desktop. */
+  #bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(72px);
+    opacity: 0.48;
+    will-change: transform;
+    mix-blend-mode: multiply;
+  }
+  /* very soft, near-white pastel tints so text stays highly readable */
+  .orb.o1 { width: 78vmax; height: 78vmax; background: #FFE0E8; top: -28%; left: -26%; animation: flow1 16s ease-in-out infinite; }
+  .orb.o2 { width: 72vmax; height: 72vmax; background: #FFF1D6; bottom: -32%; right: -26%; animation: flow2 20s ease-in-out infinite; }
+  .orb.o3 { width: 66vmax; height: 66vmax; background: #FAE3F6; bottom: -24%; left: -22%; animation: flow3 23s ease-in-out infinite; }
+  .orb.o4 { width: 62vmax; height: 62vmax; background: #E0F3FB; top: -18%; right: -20%; animation: flow4 18s ease-in-out infinite; }
+  .orb.o5 { width: 56vmax; height: 56vmax; background: #EAF8E0; top: 28%; left: 18%; animation: flow2 22s ease-in-out infinite reverse; }
+  .orb.o6 { width: 52vmax; height: 52vmax; background: #FFE6DA; top: 46%; left: -12%; animation: flow3 15s ease-in-out infinite reverse; }
+
+  @keyframes flow1 {
+    0%,100% { transform: translate(0,0) scale(1); }
+    33%     { transform: translate(16vw, 22vh) scale(1.28); }
+    66%     { transform: translate(-13vw, 12vh) scale(0.85); }
+  }
+  @keyframes flow2 {
+    0%,100% { transform: translate(0,0) scale(1.1); }
+    30%     { transform: translate(-18vw, -15vh) scale(0.82); }
+    60%     { transform: translate(13vw, 19vh) scale(1.32); }
+  }
+  @keyframes flow3 {
+    0%,100% { transform: translate(0,0) scale(0.92); }
+    40%     { transform: translate(21vw, -18vh) scale(1.3); }
+    70%     { transform: translate(-15vw, 15vh) scale(1.08); }
+  }
+  @keyframes flow4 {
+    0%,100% { transform: translate(0,0) scale(1.05); }
+    35%     { transform: translate(-17vw, 20vh) scale(1.34); }
+    70%     { transform: translate(17vw, -13vh) scale(0.85); }
+  }
+
+  /* A faint shifting wash over everything to keep the palette alive */
+  #stage::before {
+    content: "";
+    position: absolute; inset: 0; z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(130deg,
+      rgba(217,168,108,0.10), rgba(201,133,122,0.08),
+      rgba(156,174,148,0.08), rgba(181,131,146,0.10));
+    background-size: 300% 300%;
+    animation: wash 24s ease infinite;
+  }
+  @keyframes wash {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* ---------- Floating hearts / petals layer ---------- */
+  /* Each petal gets a UNIQUE motion path generated in JS (see seedHearts):
+     ~1/3 fall downward like blossoms, the rest drift up, and every one's
+     side-to-side sway grows wider toward the end of its travel (more wind). */
+  #hearts { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+  .float {
+    position: absolute;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  /* ---------- Progress bar ---------- */
+  #progress {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    z-index: 30;
+    display: flex;
+    gap: 4px;
+    padding: 12px 12px 0;
+  }
+  .seg {
+    flex: 1;
+    height: 3px;
+    border-radius: 3px;
+    background: rgba(201, 133, 122, 0.25);
+    overflow: hidden;
+  }
+  .seg-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--rose);
+    border-radius: 3px;
+  }
+
+  /* ---------- Slides ---------- */
+  #slides { position: absolute; inset: 0; z-index: 5; }
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 64px 32px 56px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.9s ease, visibility 0.9s ease;
+    pointer-events: none;
+  }
+  .slide.active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* ---------- Typography ---------- */
+  .heading {
+    font-family: 'Marcellus', serif;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.18;
+    font-size: clamp(26px, 7.5vw, 38px);
+    max-width: 18ch;
+    /* enter animation */
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 1s ease, transform 1s ease;
+  }
+  .slide.active .heading { opacity: 1; transform: translateY(0); }
+
+  .subtext {
+    font-family: 'Lato', sans-serif;
+    font-weight: 300;
+    color: var(--taupe);
+    font-size: clamp(15px, 4.4vw, 19px);
+    letter-spacing: 0.3px;
+    max-width: 24ch;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 1s ease, transform 1s ease;
+    transition-delay: 1.6s; /* lands after the number */
+  }
+  .slide.active .subtext { opacity: 1; transform: translateY(0); }
+
+  /* Stat numbers fade with the heading-ish timing; value counts up in JS. */
+  .stat {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+    transition-delay: 0.5s;
+  }
+  .slide.active .stat { opacity: 1; transform: translateY(0); }
+
+  .bignum {
+    font-family: 'Marcellus', serif;
+    font-weight: 700;
+    font-size: clamp(64px, 22vw, 110px);
+    line-height: 1;
+    letter-spacing: -1px;
+    /* animated warm gradient text */
+    background: linear-gradient(100deg, var(--rose), var(--gold), var(--terra), var(--rose));
+    background-size: 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 6s ease infinite;
+    display: inline-block;
+  }
+  @keyframes shimmer {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  /* JS adds .pop the instant a count-up finishes */
+  .bignum.pop { animation: shimmer 6s ease infinite, popland 0.5s ease; }
+  @keyframes popland {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.12); }
+    100% { transform: scale(1); }
+  }
+  .label {
+    font-family: 'Lato', sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2.5px;
+    font-size: 12px;
+    color: var(--taupe);
+    margin-top: 10px;
+  }
+
+  .spacer-sm { height: 28px; }
+  .spacer-xs { height: 16px; }
+
+  /* Slide 2 — two numbers stacked vertically */
+  .pair {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    align-items: center;
+    justify-content: center;
+    margin-top: 34px;
+  }
+  .pair .col { width: 100%; }
+  .pair .bignum { font-size: clamp(56px, 19vw, 86px); }
+
+  /* Slide 3 — breakdown row */
+  .breakdown {
+    margin-top: 26px;
+    display: flex;
+    gap: 36px;
+    justify-content: center;
+  }
+  .breakdown .b-num {
+    font-family: 'Marcellus', serif;
+    font-weight: 600;
+    font-size: 30px;
+    color: var(--taupe);
+  }
+  .breakdown .b-lbl {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--rose);
+    margin-top: 4px;
+  }
+
+  /* Slide 4 — CSS bar chart */
+  .chart {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 2px;
+    height: 220px;
+    width: 100%;
+    max-width: 360px;
+    margin-top: 30px;
+  }
+  .bar {
+    flex: 1;
+    background: linear-gradient(180deg, var(--gold), var(--blush));
+    border-radius: 3px 3px 0 0;
+    height: 0;
+    transition: height 0.9s cubic-bezier(.22,1,.36,1);
+  }
+  .bar.peak {
+    background: linear-gradient(180deg, var(--rose), var(--terra));
+    box-shadow: 0 0 14px rgba(201,133,122,0.55);
+    animation: peakpulse 2.4s ease-in-out infinite;
+  }
+  @keyframes peakpulse {
+    0%,100% { box-shadow: 0 0 10px rgba(201,133,122,0.40); }
+    50%     { box-shadow: 0 0 20px rgba(204,123,94,0.75); }
+  }
+  .peak-caption {
+    margin-top: 18px;
+    font-family: 'Marcellus', serif;
+    font-size: 22px;
+    color: var(--ink);
+  }
+  .peak-caption b { color: var(--rose); font-weight: 700; }
+
+  /* time labels under the bar chart (every 3 hours) */
+  .chart-axis {
+    display: flex;
+    gap: 2px;
+    width: 100%;
+    max-width: 360px;
+    margin-top: 8px;
+  }
+  .chart-axis .tick {
+    flex: 1;
+    text-align: center;
+    font-family: 'Lato', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.3px;
+    color: var(--taupe);
+    white-space: nowrap;
+  }
+
+  /* combined total on the totals slide */
+  .total-combined {
+    margin-top: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .total-combined .tc-num {
+    font-family: 'Marcellus', serif;
+    font-weight: 700;
+    font-size: clamp(34px, 11vw, 50px);
+    line-height: 1;
+    background: linear-gradient(100deg, var(--terra), var(--gold), var(--rose));
+    background-size: 250% 100%;
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent; -webkit-text-fill-color: transparent;
+    animation: shimmer 6s ease infinite;
+  }
+  .total-combined .tc-lbl {
+    font-family: 'Lato', sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2.5px;
+    font-size: 12px;
+    color: var(--taupe);
+  }
+
+  /* Slide 7 — emoji grid */
+  .emoji-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 22px 26px;
+    margin-top: 38px;
+    max-width: 340px;
+  }
+  .emoji-item {
+    display: flex; flex-direction: column; align-items: center;
+    /* staggered entrance, set per item via .active */
+    opacity: 0;
+    transform: translateY(24px) scale(0.6);
+    transition: opacity 0.6s ease, transform 0.6s cubic-bezier(.34,1.56,.64,1);
+  }
+  .slide.active .emoji-item { opacity: 1; transform: translateY(0) scale(1); }
+  .slide.active .emoji-item:nth-child(1) { transition-delay: 0.55s; }
+  .slide.active .emoji-item:nth-child(2) { transition-delay: 0.70s; }
+  .slide.active .emoji-item:nth-child(3) { transition-delay: 0.85s; }
+  .slide.active .emoji-item:nth-child(4) { transition-delay: 1.00s; }
+  .slide.active .emoji-item:nth-child(5) { transition-delay: 1.15s; }
+  .emoji-glyph {
+    font-size: clamp(40px, 13vw, 58px);
+    line-height: 1;
+    animation: bob 4s ease-in-out infinite;
+  }
+  .emoji-item:nth-child(even) .emoji-glyph { animation-delay: -2s; }
+  @keyframes bob {
+    0%,100% { transform: translateY(0); }
+    50%     { transform: translateY(-7px); }
+  }
+  .emoji-count {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--terra);
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  /* Slide 8 — phrase cards */
+  .cards { width: 100%; max-width: 330px; margin-top: 34px; }
+  .card {
+    background: #fff;
+    border-radius: 14px;
+    border-left: 5px solid var(--rose);
+    padding: 15px 20px;
+    margin-bottom: 12px;
+    font-family: 'Marcellus', serif;
+    font-style: italic;
+    font-size: 19px;
+    color: var(--ink);
+    box-shadow: 0 4px 14px rgba(160, 120, 96, 0.10);
+    /* staggered slide-in */
+    opacity: 0;
+    transform: translateX(-26px);
+    transition: opacity 0.6s ease, transform 0.6s cubic-bezier(.22,1,.36,1);
+  }
+  .slide.active .card { opacity: 1; transform: translateX(0); }
+  .slide.active .card:nth-child(1) { transition-delay: 0.55s; }
+  .slide.active .card:nth-child(2) { transition-delay: 0.70s; }
+  .slide.active .card:nth-child(3) { transition-delay: 0.85s; }
+  .slide.active .card:nth-child(4) { transition-delay: 1.00s; }
+  .slide.active .card:nth-child(5) { transition-delay: 1.15s; }
+  /* rotate the accent color per card */
+  .card:nth-child(1) { border-left-color: var(--rose); }
+  .card:nth-child(2) { border-left-color: var(--gold); }
+  .card:nth-child(3) { border-left-color: var(--sage); }
+  .card:nth-child(4) { border-left-color: var(--mauve); }
+  .card:nth-child(5) { border-left-color: var(--sky); }
+
+  .date-text {
+    font-family: 'Lato', sans-serif;
+    font-weight: 300;
+    color: var(--taupe);
+    font-size: 18px;
+    margin-top: 14px;
+    letter-spacing: 0.5px;
+  }
+
+  /* ---------- intro slide: iMessage bubble with typing dots ---------- */
+  .chat-icon {
+    display: block;
+    width: 84px; height: 70px;
+    margin: 0 auto 22px;
+    filter: drop-shadow(0 8px 18px rgba(201,133,122,0.30));
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity 0.7s ease, transform 0.7s cubic-bezier(.34,1.56,.64,1);
+  }
+  .slide.active .chat-icon { opacity: 1; transform: scale(1); }
+  .chat-icon .cd {
+    fill: var(--cream);
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: typingDot 1.4s ease-in-out infinite;
+  }
+  .chat-icon .cd2 { animation-delay: 0.2s; }
+  .chat-icon .cd3 { animation-delay: 0.4s; }
+  @keyframes typingDot {
+    0%, 70%, 100% { transform: translateY(0); opacity: 0.5; }
+    35%           { transform: translateY(-5px); opacity: 1; }
+  }
+
+  /* ---------- response-time slide: sweeping time-lapse clock ---------- */
+  .rt-clock { margin: 26px 0 30px; }
+  .clock {
+    position: relative;
+    width: 96px; height: 96px;
+    border-radius: 50%;
+    border: 2.5px solid var(--rose);
+    box-shadow: 0 0 0 6px rgba(201,133,122,0.10), inset 0 0 18px rgba(201,133,122,0.10);
+  }
+  .clock .tick {
+    position: absolute; background: var(--taupe); opacity: 0.55; border-radius: 2px;
+  }
+  .clock .t12, .clock .t6 { width: 2px; height: 8px; left: calc(50% - 1px); }
+  .clock .t3,  .clock .t9 { height: 2px; width: 8px; top: calc(50% - 1px); }
+  .clock .t12 { top: 5px; }       .clock .t6 { bottom: 5px; }
+  .clock .t3  { right: 5px; }     .clock .t9 { left: 5px; }
+
+  .clock .hand {
+    position: absolute;
+    left: 50%; bottom: 50%;
+    transform-origin: 50% 100%;
+    transform: translateX(-50%) rotate(0deg);
+    border-radius: 3px;
+    background: var(--ink);
+  }
+  .clock .hand.minute { width: 2.5px; height: 36px; background: var(--rose); }
+  .clock .hand.hour   { width: 3.5px; height: 25px; }
+  .clock .clock-dot {
+    position: absolute; left: 50%; top: 50%;
+    width: 8px; height: 8px; margin: -4px 0 0 -4px;
+    border-radius: 50%; background: var(--rose);
+  }
+
+  /* hands stay still until the slide is active, then wind fast and settle */
+  .slide.active .clock .hand.minute {
+    animation: handWind720 2.6s cubic-bezier(.12,.7,.2,1) both,
+               handSpin 3s linear 2.6s infinite;
+  }
+  .slide.active .clock .hand.hour {
+    animation: handWind360 2.6s cubic-bezier(.12,.7,.2,1) both,
+               handSpin 17s linear 2.6s infinite;
+  }
+  @keyframes handWind720 {
+    from { transform: translateX(-50%) rotate(0deg); }
+    to   { transform: translateX(-50%) rotate(720deg); }
+  }
+  @keyframes handWind360 {
+    from { transform: translateX(-50%) rotate(0deg); }
+    to   { transform: translateX(-50%) rotate(360deg); }
+  }
+  @keyframes handSpin {
+    from { transform: translateX(-50%) rotate(0deg); }
+    to   { transform: translateX(-50%) rotate(360deg); }
+  }
+
+  /* ---------- short popping emoji burst (laughs + i-love-you slides) ---------- */
+  .emoji-burst {
+    position: absolute; inset: 0; z-index: 1;
+    pointer-events: none; overflow: hidden;
+  }
+  .burst-emoji {
+    position: absolute;
+    bottom: -4%;                        /* spawn from the very bottom edge */
+    opacity: 0;
+    will-change: transform, opacity;
+    /* per-emoji scatter targets, set in JS (fallbacks here) */
+    --dx: 0px;
+    --dy: -70vh;
+    --rot: 0deg;
+    animation-name: burstpop;
+    animation-timing-function: ease-out;
+    animation-iteration-count: 1;       /* one short burst, then gone */
+    animation-fill-mode: forwards;      /* stays faded out at the end */
+  }
+  @keyframes burstpop {
+    0%   { transform: translate(0, 0) scale(0.2) rotate(0deg); opacity: 0; }
+    14%  { transform: translate(calc(var(--dx) * 0.1), -46px) scale(1.12) rotate(-6deg); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(0.9) rotate(var(--rot)); opacity: 0; }
+  }
+  /* the big laugh number giggles during the burst, then settles upright */
+  .bignum.laugh-num {
+    animation: shimmer 6s ease infinite, giggle 0.45s ease-in-out 6 both;
+    transform-origin: center bottom;
+  }
+  @keyframes giggle {
+    0%   { transform: rotate(0deg); }
+    25%  { transform: rotate(-1.8deg); }
+    75%  { transform: rotate(1.8deg); }
+    100% { transform: rotate(0deg); }
+  }
+
+  /* ---------- storage reveal: fanned photo-stack graphic ---------- */
+  .byte-graphic {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 14px; margin-top: 28px;
+  }
+  .photo-stack {
+    position: relative; width: 86px; height: 66px;
+    animation: bob 3.6s ease-in-out infinite;
+  }
+  .photo-stack .ph {
+    position: absolute; left: 50%; top: 50%;
+    width: 52px; height: 44px; margin: -22px 0 0 -26px;
+    border-radius: 8px; border: 2px solid #fff;
+    box-shadow: 0 5px 12px rgba(160,120,96,0.28);
+  }
+  /* a little "sun" on each photo so it reads as a picture */
+  .photo-stack .ph::after {
+    content: ""; position: absolute; top: 7px; right: 8px;
+    width: 9px; height: 9px; border-radius: 50%;
+    background: rgba(255,255,255,0.85);
+  }
+  .photo-stack .ph:nth-child(1) { transform: rotate(-13deg) translateX(-4px);
+    background: linear-gradient(135deg, var(--blush), var(--rose)); }
+  .photo-stack .ph:nth-child(2) { transform: rotate(4deg);
+    background: linear-gradient(135deg, var(--sky), var(--sage)); z-index: 1; }
+  .photo-stack .ph:nth-child(3) { transform: rotate(15deg) translateX(5px);
+    background: linear-gradient(135deg, var(--gold), var(--terra)); z-index: 2; }
+  .byte-text {
+    font-family: 'Marcellus', serif; font-weight: 600;
+    font-size: 24px; color: var(--ink);
+  }
+  .byte-text span {
+    font-family: 'Lato', sans-serif; font-weight: 300;
+    font-size: 16px; color: var(--taupe);
+  }
+
+  /* ---------- iOS "Storage Almost Full" alert ---------- */
+  .ios-scrim {
+    position: absolute; inset: 0; z-index: 1;
+    background: rgba(20, 14, 12, 0.45);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+  }
+  .ios-alert {
+    position: relative;
+    z-index: 2;
+    width: 274px;
+    max-width: 82%;
+    background: rgba(249, 249, 249, 0.96);
+    border-radius: 14px;
+    overflow: hidden;
+    text-align: center;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+    font-family: -apple-system, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+    color: #000;
+  }
+  .slide.active .ios-alert { animation: iosPop 0.42s cubic-bezier(.2,.9,.3,1.15) both; }
+  @keyframes iosPop {
+    0%   { opacity: 0; transform: scale(1.16); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  .ia-icon { font-size: 32px; margin-top: 18px; line-height: 1; }
+  .ia-title { font-size: 17px; font-weight: 600; padding: 8px 16px 3px; }
+  .ia-msg { font-size: 13px; color: #1c1c1e; line-height: 1.38; padding: 2px 17px 13px; }
+  .ia-msg b { font-weight: 700; }
+  .ia-bar {
+    height: 6px; border-radius: 3px; background: #e3e3e8;
+    margin: 0 16px 15px; overflow: hidden;
+  }
+  .ia-bar span {
+    display: block; height: 100%; border-radius: 3px;
+    background: linear-gradient(90deg, #ff9f0a, #ff3b30);
+  }
+  .ia-buttons { display: flex; border-top: 1px solid rgba(0,0,0,0.12); }
+  .ia-btn {
+    flex: 1; padding: 11px 6px; font-size: 17px; color: #007aff;
+    cursor: default;
+  }
+  .ia-btn.primary { font-weight: 600; }
+  .ia-btn + .ia-btn { border-left: 1px solid rgba(0,0,0,0.12); }
+
+  /* word cloud closing screen */
+  .wc-title { font-size: clamp(20px, 5.6vw, 28px); max-width: 20ch; }
+  .wc {
+    position: relative;
+    width: 94%;
+    max-width: 370px;
+    height: 340px;
+    margin: 14px auto 4px;
+    animation: wcbreathe 7s ease-in-out infinite;
+  }
+  @keyframes wcbreathe {
+    0%,100% { transform: scale(1); }
+    50%     { transform: scale(1.03); }
+  }
+  .wc-word {
+    position: absolute;
+    font-family: 'Marcellus', serif;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    opacity: 0;
+    transform: scale(0.55);
+    transition: opacity 0.6s ease, transform 0.6s cubic-bezier(.34,1.56,.64,1);
+  }
+  .slide.active .wc-word { opacity: 0.92; transform: scale(1); }
+  .wc-sub { margin-top: 8px; }
+
+  .heart {
+    color: var(--rose);
+    display: inline-block;
+    animation: beat 1.6s ease-in-out infinite;
+  }
+  @keyframes beat {
+    0%,100% { transform: scale(1); }
+    15%     { transform: scale(1.28); }
+    30%     { transform: scale(1); }
+    45%     { transform: scale(1.18); }
+  }
+
+  /* colored name labels on the totals slide */
+  .pair .col:nth-child(1) .label { color: var(--rose); }
+  .pair .col:nth-child(2) .label { color: var(--sage); }
+  .pair .col:nth-child(1) .bignum {
+    background: linear-gradient(100deg, var(--rose), var(--mauve), var(--rose));
+    background-size: 250% 100%; -webkit-background-clip: text; background-clip: text;
+  }
+  .pair .col:nth-child(2) .bignum {
+    background: linear-gradient(100deg, var(--sage), var(--gold), var(--sage));
+    background-size: 250% 100%; -webkit-background-clip: text; background-clip: text;
+  }
+  .breakdown div:nth-child(1) .b-num { color: var(--rose); }
+  .breakdown div:nth-child(2) .b-num { color: var(--sage); }
+
+  /* ---------- Tap navigation ---------- */
+  #nav { position: absolute; inset: 0; z-index: 20; display: flex; }
+  #nav .prev { width: 33%; height: 100%; }
+  #nav .next { width: 67%; height: 100%; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- drifting color orbs -->
+  <div id="bg">
+    <div class="orb o1"></div>
+    <div class="orb o2"></div>
+    <div class="orb o3"></div>
+    <div class="orb o4"></div>
+    <div class="orb o5"></div>
+    <div class="orb o6"></div>
+  </div>
+  <!-- floating hearts/petals (populated by JS) -->
+  <div id="hearts"></div>
+
+  <div id="progress"></div>
+
+  <!-- Slides are built from STATS by JS below -->
+  <div id="slides"></div>
+
+  <div id="nav">
+    <div class="prev"></div>
+    <div class="next"></div>
+  </div>
+</div>
+
+<script>
+function bootAnniversary() {
+  "use strict";
+
+  // Fictional SAMPLE data so the deck renders out-of-the-box (e.g. on a fresh
+  // clone, before you've run the CLI). Once wrapped.py writes web/data.js with
+  // your real numbers, `STATS` is defined and this fallback is ignored.
+  var S = (typeof STATS !== "undefined") ? STATS : {
+    names: { me: "Mary", her: "Joe" },
+    totalMessages: { me: 38241, her: 41760 },
+    iLoveYou: { total: 512, me: 244, her: 268 },
+    messagesByHour: [3100, 1400, 600, 220, 140, 160, 380, 1500, 2800, 4600, 6100,
+                     5000, 4700, 5400, 4900, 4600, 4500, 5200, 3900, 3800, 4300,
+                     4400, 5800, 6200],
+    mostTextsInADay: { count: 1342, date: "2025-02-14" },
+    longestStreak: { me: { length: 96, date: "2025-05-09" },
+                     her: { length: 118, date: "2025-07-21" } },
+    responseTime: { me: 3120, her: 3360 },
+    avgChars: { overall: 29.4, me: 33.1, her: 25.8 },
+    laughs: { total: 3410, me: 2090, her: 1320 },
+    media: { totalCount: 2218, photos: 2154, videos: 64,
+             totalBytes: 7600000000, yourCount: 712, yourBytes: 2900000000 },
+    topEmojis: [{ emoji: "😭", count: 742 }, { emoji: "😂", count: 388 },
+                { emoji: "🥹", count: 254 }, { emoji: "😍", count: 191 },
+                { emoji: "😘", count: 150 }],
+    topPhrases: ["i miss you", "i love you", "on my way", "good morning", "you're the best"],
+    wordCloud: [{ word: "love", count: 1200 }, { word: "miss", count: 1040 },
+      { word: "babe", count: 980 }, { word: "home", count: 870 }, { word: "dinner", count: 815 },
+      { word: "cute", count: 790 }, { word: "tired", count: 740 }, { word: "coffee", count: 700 },
+      { word: "morning", count: 680 }, { word: "tonight", count: 640 }, { word: "soon", count: 610 },
+      { word: "puppy", count: 580 }, { word: "work", count: 560 }, { word: "happy", count: 540 },
+      { word: "sleep", count: 520 }, { word: "excited", count: 500 }, { word: "hungry", count: 480 },
+      { word: "beautiful", count: 460 }, { word: "weekend", count: 440 }, { word: "movie", count: 420 },
+      { word: "drive", count: 400 }, { word: "sweet", count: 385 }, { word: "pizza", count: 370 },
+      { word: "walk", count: 355 }, { word: "flowers", count: 340 }, { word: "song", count: 325 },
+      { word: "lunch", count: 310 }, { word: "warm", count: 300 }, { word: "today", count: 290 },
+      { word: "always", count: 280 }, { word: "forever", count: 270 }, { word: "kiss", count: 260 },
+      { word: "favorite", count: 250 }, { word: "beach", count: 240 }, { word: "sunset", count: 230 },
+      { word: "cozy", count: 220 }, { word: "adorable", count: 210 }, { word: "proud", count: 200 }]
+  };
+
+  // ---------- floating hearts / petals ----------
+  // A gentle, continuous stream rising up the stage behind the content.
+  var FLOATERS = ["♡", "❤", "✿", "❀", "♥", "✦"];
+  var FLOAT_COLORS = ["#C9857A", "#D9A86C", "#9CAE94", "#B58392", "#8FAEC2", "#8E6C88"];
+  // ---------- short popping emoji burst (reused by laugh + love slides) ----------
+  function spawnBurst(el, faces) {
+    var layer = el.querySelector(".emoji-burst");
+    if (!layer) return;
+    layer.innerHTML = "";
+    for (var i = 0; i < 26; i++) {
+      var s = document.createElement("span");
+      s.className = "burst-emoji";
+      s.textContent = faces[i % faces.length];
+      // start spread across the full bottom edge
+      s.style.left = (2 + (i * 41) % 96) + "%";
+      s.style.fontSize = (24 + (i % 4) * 12) + "px";
+      // scatter: fan outward (wide horizontal) and rise high up the page
+      s.style.setProperty("--dx", (((i * 53) % 301) - 150) + "px");   // -150..150
+      s.style.setProperty("--dy", "-" + (60 + (i % 6) * 8) + "vh");   // -60..-100vh
+      s.style.setProperty("--rot", (((i * 37) % 71) - 35) + "deg");   // -35..35
+      // all kick off within ~0.6s and finish by ~3s, then the slide is calm
+      s.style.animationDelay = ((i % 8) * 0.08).toFixed(2) + "s";
+      s.style.animationDuration = (1.7 + (i % 4) * 0.25).toFixed(2) + "s";
+      layer.appendChild(s);
+    }
+  }
+  function clearBurst(el) {
+    var layer = el.querySelector(".emoji-burst");
+    if (layer) layer.innerHTML = "";
+  }
+
+  function seedHearts() {
+    var layer = document.getElementById("hearts");
+    var COUNT = 18;
+    // one <style> sheet to hold each petal's generated keyframes
+    var styleEl = document.createElement("style");
+    document.head.appendChild(styleEl);
+    var sheet = styleEl.sheet;
+
+    for (var i = 0; i < COUNT; i++) {
+      var falling = (i % 3 === 0);            // ~1/3 drift down like blossoms
+      var dir = (i % 2) ? 1 : -1;             // which way the sway leans first
+      var maxAmp = 24 + (i % 4) * 11;         // px — widest sway, reached late
+      var maxRot = dir * (12 + (i % 3) * 7);  // deg — tumble extent
+      var toY = falling ? 120 : -120;         // vh travelled (down vs up)
+
+      // build a weaving path; horizontal amplitude grows with progress p,
+      // so the petal swings wider near the end of its journey (catching wind)
+      var name = "drift" + i, kf = "", STOPS = 10;
+      for (var s = 0; s <= STOPS; s++) {
+        var p = s / STOPS;                                  // 0..1 along travel
+        var y = (toY * p).toFixed(1);
+        var amp = maxAmp * (0.12 + 0.88 * p);               // grows toward end
+        var wave = Math.sin(p * Math.PI * 3);               // ~1.5 weaves
+        var x = (wave * amp * dir).toFixed(1);
+        var rot = (wave * maxRot).toFixed(1);
+        var op = p < 0.08 ? p / 0.08 : (p > 0.9 ? (1 - p) / 0.1 : 1);
+        op = (Math.max(0, Math.min(1, op)) * 0.85).toFixed(2);
+        kf += Math.round(p * 100) + "%{transform:translate(" + x + "px," + y +
+              "vh) rotate(" + rot + "deg);opacity:" + op + ";}";
+      }
+      if (sheet) {
+        try { sheet.insertRule("@keyframes " + name + "{" + kf + "}", sheet.cssRules.length); }
+        catch (e) { /* ignore in environments without a live stylesheet */ }
+      }
+
+      var f = document.createElement("span");
+      f.className = "float";
+      f.textContent = FLOATERS[i % FLOATERS.length];
+      f.style.left = (3 + (i * 5.4) % 94) + "%";
+      f.style[falling ? "top" : "bottom"] = "-6%";
+      f.style.color = FLOAT_COLORS[i % FLOAT_COLORS.length];
+      f.style.fontSize = (13 + (i % 5) * 6) + "px";
+      var dur = 18 + (i % 7) * 3;              // 18s..36s, varied speed
+      f.style.animation = name + " " + dur + "s linear infinite";
+      f.style.animationDelay = (-(i * 2.1)).toFixed(2) + "s"; // already mid-flight
+      layer.appendChild(f);
+    }
+  }
+
+  // ---------- helpers ----------
+  function fmt(n) { return Number(n).toLocaleString("en-US"); }
+
+  function prettyDate(iso) {
+    var months = ["January","February","March","April","May","June","July",
+                  "August","September","October","November","December"];
+    var p = iso.split("-");
+    var y = +p[0], m = +p[1] - 1, d = +p[2];
+    var suf = "th";
+    if (d % 10 === 1 && d !== 11) suf = "st";
+    else if (d % 10 === 2 && d !== 12) suf = "nd";
+    else if (d % 10 === 3 && d !== 13) suf = "rd";
+    return months[m] + " " + d + suf + ", " + y;
+  }
+
+  function hour12(h) {
+    var ampm = h < 12 ? "AM" : "PM";
+    var hr = h % 12; if (hr === 0) hr = 12;
+    return hr + " " + ampm;
+  }
+
+  // compact axis label, e.g. 0 -> "12a", 15 -> "3p"
+  function hourShort(h) {
+    var ap = h < 12 ? "a" : "p";
+    var hr = h % 12; if (hr === 0) hr = 12;
+    return hr + ap;
+  }
+
+  // seconds -> friendly duration, e.g. 3264 -> "54 min", 5400 -> "1h 30m"
+  function fmtDur(sec) {
+    sec = Math.round(sec);
+    if (sec < 60) return sec + "s";
+    var m = Math.round(sec / 60);
+    if (m < 60) return m + " min";
+    var h = Math.floor(m / 60), mm = m % 60;
+    return mm ? (h + "h " + mm + "m") : (h + "h");
+  }
+
+  // bytes -> "3.15 GB" / "812 MB"
+  function fmtBytes(b) {
+    var gb = b / 1073741824;
+    if (gb >= 1) return gb.toFixed(2) + " GB";
+    return Math.round(b / 1048576) + " MB";
+  }
+
+  // Count-up animation, eased.
+  function countUp(el, target, duration) {
+    var start = null;
+    function step(ts) {
+      if (start === null) start = ts;
+      var t = Math.min((ts - start) / duration, 1);
+      var eased = 1 - Math.pow(1 - t, 3); // easeOutCubic
+      el.textContent = fmt(Math.round(eased * target));
+      if (t < 1) {
+        requestAnimationFrame(step);
+      } else {
+        el.textContent = fmt(target);
+        // little bounce the instant the number lands
+        if (el.classList.contains("bignum")) {
+          el.classList.remove("pop");
+          void el.offsetWidth; // reflow so the animation can re-trigger
+          el.classList.add("pop");
+        }
+      }
+    }
+    el.textContent = "0";
+    requestAnimationFrame(step);
+  }
+
+  // ---------- build slides ----------
+  var combinedTotal = S.totalMessages.me + S.totalMessages.her;
+
+  // peak hour
+  var peakHour = 0, peakVal = -1;
+  for (var h = 0; h < S.messagesByHour.length; h++) {
+    if (S.messagesByHour[h] > peakVal) { peakVal = S.messagesByHour[h]; peakHour = h; }
+  }
+  var maxHourVal = peakVal || 1;
+
+  var barsHTML = "";
+  var axisHTML = "";
+  for (var i = 0; i < 24; i++) {
+    var pct = Math.round((S.messagesByHour[i] / maxHourVal) * 100);
+    barsHTML += '<div class="bar' + (i === peakHour ? ' peak' : '') +
+                '" data-h="' + pct + '"></div>';
+    // a time label every 3 hours, aligned under its bar
+    axisHTML += '<span class="tick">' + (i % 3 === 0 ? hourShort(i) : "") + '</span>';
+  }
+
+  var emojiHTML = S.topEmojis.map(function (e) {
+    return '<div class="emoji-item"><div class="emoji-glyph">' + e.emoji +
+           '</div><div class="emoji-count">' + fmt(e.count) + '</div></div>';
+  }).join("");
+
+  var phraseHTML = S.topPhrases.map(function (p) {
+    return '<div class="card">&ldquo;' + p + '&rdquo;</div>';
+  }).join("");
+
+  // Each slide: { html, dur(ms), onEnter(slideEl) }
+  var slides = [
+    { // 1 — intro
+      html: '<svg class="chat-icon" viewBox="0 0 84 70" aria-hidden="true">' +
+              '<defs><linearGradient id="bubGrad" x1="0" y1="0" x2="1" y2="1">' +
+                '<stop offset="0" stop-color="#C9857A"/><stop offset="1" stop-color="#CC7B5E"/>' +
+              '</linearGradient></defs>' +
+              '<path d="M20 44 L8 66 L38 50 Z" fill="url(#bubGrad)"/>' +
+              '<rect x="6" y="6" width="72" height="46" rx="17" fill="url(#bubGrad)"/>' +
+              '<circle class="cd cd1" cx="27" cy="29" r="5"/>' +
+              '<circle class="cd cd2" cx="42" cy="29" r="5"/>' +
+              '<circle class="cd cd3" cx="57" cy="29" r="5"/>' +
+            '</svg>' +
+            '<h1 class="heading">a year of us</h1>' +
+            '<div class="spacer-sm"></div>' +
+            '<p class="subtext">iMessage wrapped: our texting stats from the last year</p>',
+      dur: 7000
+    },
+    { // 2 — total messages
+      html: '<h1 class="heading">you two never shut up <span style="font-style:italic">(and that\'s a good thing)</span></h1>' +
+            '<div class="pair">' +
+              '<div class="col stat"><div class="bignum" data-count="' + S.totalMessages.me + '">0</div>' +
+                '<div class="label">' + S.names.me + '</div></div>' +
+              '<div class="col stat"><div class="bignum" data-count="' + S.totalMessages.her + '">0</div>' +
+                '<div class="label">' + S.names.her + '</div></div>' +
+            '</div>' +
+            '<div class="total-combined stat">' +
+              '<span class="tc-num" data-count="' + combinedTotal + '">0</span>' +
+              '<span class="tc-lbl">messages together</span>' +
+            '</div>',
+      dur: 7000
+    },
+    { // 3 — i love you
+      html: '<div class="emoji-burst"></div>' +
+            '<h1 class="heading">you said it. a lot.</h1>' +
+            '<div class="spacer-sm"></div>' +
+            '<div class="stat"><div class="bignum" data-count="' + S.iLoveYou.total + '">0</div>' +
+              '<div class="label">times "i love you"</div></div>',
+      dur: 7000,
+      onEnter: function (el) { spawnBurst(el, ["❤️", "🥰", "😍", "😘", "💕", "💖", "💗"]); },
+      onLeave: function (el) { clearBurst(el); }
+    },
+    { // 4 — peak hour bar chart
+      html: '<h1 class="heading">this is when you can\'t stop talking</h1>' +
+            '<div class="chart">' + barsHTML + '</div>' +
+            '<div class="chart-axis stat">' + axisHTML + '</div>' +
+            '<div class="peak-caption stat">peak hour: <b>' + hour12(peakHour) + '</b></div>',
+      dur: 7000,
+      onEnter: function (el) {
+        var bars = el.querySelectorAll(".bar");
+        // let the slide settle, then grow the bars
+        setTimeout(function () {
+          bars.forEach(function (b) { b.style.height = b.getAttribute("data-h") + "%"; });
+        }, 350);
+      },
+      onLeave: function (el) {
+        el.querySelectorAll(".bar").forEach(function (b) { b.style.height = "0"; });
+      }
+    },
+    { // 5 — most texts in a day
+      html: '<h1 class="heading">one day you really had things to say</h1>' +
+            '<div class="spacer-sm"></div>' +
+            '<div class="stat"><div class="bignum" data-count="' + S.mostTextsInADay.count + '">0</div>' +
+              '<div class="label">messages in one day</div>' +
+              '<div class="date-text">' + prettyDate(S.mostTextsInADay.date) + '</div></div>',
+      dur: 7000
+    },
+    { // 6 — longest one-sided streak (most texts in a row without a reply)
+      html: '<h1 class="heading">the most texts you fired off in a row</h1>' +
+            '<div class="pair">' +
+              '<div class="col stat"><div class="bignum" data-count="' + S.longestStreak.me.length + '">0</div>' +
+                '<div class="label">' + S.names.me + '</div>' +
+                '<div class="date-text">' + prettyDate(S.longestStreak.me.date) + '</div></div>' +
+              '<div class="col stat"><div class="bignum" data-count="' + S.longestStreak.her.length + '">0</div>' +
+                '<div class="label">' + S.names.her + '</div>' +
+                '<div class="date-text">' + prettyDate(S.longestStreak.her.date) + '</div></div>' +
+            '</div>' +
+            '<p class="subtext">without the other one replying</p>',
+      dur: 8000
+    },
+    { // 7 — average response time
+      html: '<h1 class="heading">how long you make each other wait</h1>' +
+            '<div class="rt-clock stat">' +
+              '<div class="clock">' +
+                '<span class="tick t12"></span><span class="tick t3"></span>' +
+                '<span class="tick t6"></span><span class="tick t9"></span>' +
+                '<span class="hand hour"></span>' +
+                '<span class="hand minute"></span>' +
+                '<span class="clock-dot"></span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="pair">' +
+              '<div class="col stat"><div class="bignum">' + fmtDur(S.responseTime.me) + '</div>' +
+                '<div class="label">' + S.names.me + '</div></div>' +
+              '<div class="col stat"><div class="bignum">' + fmtDur(S.responseTime.her) + '</div>' +
+                '<div class="label">' + S.names.her + '</div></div>' +
+            '</div>',
+      dur: 8000
+    },
+    { // 8 — average characters per text
+      html: '<h1 class="heading">short and sweet, mostly</h1>' +
+            '<div class="spacer-sm"></div>' +
+            '<div class="stat"><div class="bignum" data-count="' + Math.round(S.avgChars.overall) + '">0</div>' +
+              '<div class="label">characters per text, on average</div></div>' +
+            '<div class="breakdown stat">' +
+              '<div><div class="b-num">' + Math.round(S.avgChars.me) + '</div><div class="b-lbl">' + S.names.me + '</div></div>' +
+              '<div><div class="b-num">' + Math.round(S.avgChars.her) + '</div><div class="b-lbl">' + S.names.her + '</div></div>' +
+            '</div>',
+      dur: 7000
+    },
+    { // 9 — storage "almost full" alert (iOS-style)
+      html: '<div class="ios-scrim"></div>' +
+            '<div class="ios-alert">' +
+              '<div class="ia-icon">⚠️</div>' +
+              '<div class="ia-title">iPhone Storage Almost Full</div>' +
+              '<div class="ia-msg">' + S.names.me + ' has filled <b>' + fmtBytes(S.media.yourBytes) +
+                '</b> of ' + S.names.her + '’s iPhone with photos &amp; videos.</div>' +
+              '<div class="ia-bar"><span style="width:94%"></span></div>' +
+              '<div class="ia-buttons">' +
+                '<div class="ia-btn">Manage Storage</div>' +
+                '<div class="ia-btn primary">Keep Forever ♡</div>' +
+              '</div>' +
+            '</div>',
+      dur: 6500
+    },
+    { // 10 — storage reveal (the real numbers, normal slide)
+      html: '<h1 class="heading">worth every gigabyte</h1>' +
+            '<div class="spacer-sm"></div>' +
+            '<div class="stat"><div class="bignum" data-count="' + S.media.totalCount + '">0</div>' +
+              '<div class="label">photos &amp; videos sent</div></div>' +
+            '<div class="breakdown stat">' +
+              '<div><div class="b-num">' + fmt(S.media.photos) + '</div><div class="b-lbl">photos</div></div>' +
+              '<div><div class="b-num">' + fmt(S.media.videos) + '</div><div class="b-lbl">videos</div></div>' +
+            '</div>' +
+            '<div class="byte-graphic stat">' +
+              '<div class="photo-stack"><span class="ph"></span><span class="ph"></span><span class="ph"></span></div>' +
+              '<p class="byte-text">' + fmtBytes(S.media.totalBytes) + ' <span>of memories</span></p>' +
+            '</div>',
+      dur: 8500
+    },
+    { // 11 — top emojis
+      html: '<h1 class="heading">your emotional range, in five characters</h1>' +
+            '<div class="emoji-row stat">' + emojiHTML + '</div>',
+      dur: 7000
+    },
+    { // 12 — top phrases
+      html: '<h1 class="heading">things only you two say</h1>' +
+            '<div class="cards stat">' + phraseHTML + '</div>',
+      dur: 8000
+    },
+    { // 13 — laugh count (second-to-last)
+      html: '<div class="emoji-burst"></div>' +
+            '<h1 class="heading">you made each other laugh</h1>' +
+            '<div class="spacer-sm"></div>' +
+            '<div class="stat"><div class="bignum laugh-num" data-count="' + S.laughs.total + '">0</div>' +
+              '<div class="label">laughs shared</div></div>' +
+            '<div class="breakdown stat">' +
+              '<div><div class="b-num">' + fmt(S.laughs.me) + '</div><div class="b-lbl">' + S.names.me + '</div></div>' +
+              '<div><div class="b-num">' + fmt(S.laughs.her) + '</div><div class="b-lbl">' + S.names.her + '</div></div>' +
+            '</div>',
+      dur: 8000,
+      onEnter: function (el) { spawnBurst(el, ["😂", "🤣", "😭", "💀", "😹", "😆"]); },
+      onLeave: function (el) { clearBurst(el); }
+    },
+    { // 14 — word cloud closing screen (last)
+      html: '<h1 class="heading wc-title">a year of us, in every word <span class="heart">♡</span></h1>' +
+            '<div id="wordcloud" class="wc"></div>' +
+            '<p class="subtext wc-sub">happy anniversary</p>',
+      dur: 16000
+    }
+  ];
+
+  // ---------- render DOM ----------
+  var slidesEl = document.getElementById("slides");
+  var progressEl = document.getElementById("progress");
+
+  slides.forEach(function (s, idx) {
+    var d = document.createElement("div");
+    d.className = "slide";
+    d.innerHTML = s.html;
+    slidesEl.appendChild(d);
+    s.el = d;
+
+    var seg = document.createElement("div");
+    seg.className = "seg";
+    var fill = document.createElement("div");
+    fill.className = "seg-fill";
+    seg.appendChild(fill);
+    progressEl.appendChild(seg);
+    s.fill = fill;
+  });
+
+  // ---------- playback ----------
+  var current = -1;
+  var timer = null;
+
+  function setSeg(fill, pct, animateMs) {
+    fill.style.transition = animateMs ? ("width " + animateMs + "ms linear") : "none";
+    fill.style.width = pct + "%";
+  }
+
+  function goTo(idx) {
+    if (idx < 0) idx = 0;
+    if (idx >= slides.length) idx = 0; // loop back to start
+    if (timer) { clearTimeout(timer); timer = null; }
+
+    var prev = current;
+    current = idx;
+
+    // slide visibility
+    slides.forEach(function (s, i) {
+      if (i === idx) s.el.classList.add("active");
+      else s.el.classList.remove("active");
+    });
+    if (prev >= 0 && prev !== idx && slides[prev].onLeave) slides[prev].onLeave(slides[prev].el);
+
+    // progress segments: past full, future empty, current animates
+    slides.forEach(function (s, i) {
+      if (i < idx) setSeg(s.fill, 100, 0);
+      else if (i > idx) setSeg(s.fill, 0, 0);
+      else {
+        setSeg(s.fill, 0, 0); // reset, then animate next frame
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { setSeg(s.fill, 100, s.dur); });
+        });
+      }
+    });
+
+    // enter animations: count-ups start after heading begins to land
+    var s = slides[idx];
+    setTimeout(function () {
+      if (current !== idx) return; // user moved on
+      s.el.querySelectorAll("[data-count]").forEach(function (n) {
+        countUp(n, +n.getAttribute("data-count"), 1300);
+      });
+    }, 550);
+    if (s.onEnter) s.onEnter(s.el);
+
+    // auto-advance
+    timer = setTimeout(function () { goTo(idx + 1); }, s.dur);
+  }
+
+  // ---------- tap navigation ----------
+  document.querySelector("#nav .next").addEventListener("click", function () { goTo(current + 1); });
+  document.querySelector("#nav .prev").addEventListener("click", function () {
+    goTo(current <= 0 ? 0 : current - 1);
+  });
+
+  // keyboard for desktop preview
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight") goTo(current + 1);
+    else if (e.key === "ArrowLeft") goTo(current <= 0 ? 0 : current - 1);
+  });
+
+  // ---------- heart-shaped word cloud (closing screen) ----------
+  function insideHeart(px, py, W, H) {
+    // map pixel space into the implicit heart curve and test containment
+    var x = (px - W / 2) / (W * 0.52);
+    var y = (H * 0.46 - py) / (H * 0.52);
+    var a = x * x + y * y - 1;
+    return a * a * a - x * x * y * y * y <= 0;
+  }
+
+  function buildWordCloud(container, words) {
+    if (!container || !words || !words.length) return;
+    var W = container.clientWidth || 330;
+    var H = container.clientHeight || 310;
+    var cx = W / 2, cy = H * 0.46;
+    var palette = ["#C9857A", "#B58392", "#CC7B5E", "#8E6C88",
+                   "#A07860", "#9CAE94", "#8FAEC2", "#D9A86C"];
+
+    var counts = words.map(function (w) { return w.count; });
+    var max = Math.max.apply(null, counts);
+    var min = Math.min.apply(null, counts);
+    // scale font sizes to the container so a bigger (desktop) heart fills out
+    var scale = Math.max(1, W / 330);
+    var MIN_F = 9 * scale, MAX_F = 40 * scale;
+    function sizeFor(c) {
+      if (max === min) return (MIN_F + MAX_F) / 2;
+      var t = (Math.sqrt(c) - Math.sqrt(min)) / (Math.sqrt(max) - Math.sqrt(min));
+      return MIN_F + t * (MAX_F - MIN_F);
+    }
+
+    var placed = [], PAD = 1.5, placedCount = 0;
+    words.forEach(function (w, idx) {
+      var span = document.createElement("span");
+      span.className = "wc-word";
+      span.textContent = w.word;
+      span.style.fontSize = sizeFor(w.count).toFixed(1) + "px";
+      span.style.color = palette[idx % palette.length];
+      span.style.transitionDelay = (Math.min(idx, 70) * 0.014) + "s";
+      container.appendChild(span);
+
+      var ww = span.offsetWidth, hh = span.offsetHeight;
+      var ok = false;
+      for (var t = 0; t < 7000; t++) {
+        var ang = t * 0.5;
+        var rad = 1.8 * scale * Math.sqrt(t);
+        var l = cx + rad * Math.cos(ang) - ww / 2;
+        var tp = cy + rad * Math.sin(ang) * 0.9 - hh / 2;
+        var r = l + ww, b = tp + hh;
+        if (!(insideHeart(l, tp, W, H) && insideHeart(r, tp, W, H) &&
+              insideHeart(l, b, W, H) && insideHeart(r, b, W, H))) continue;
+        var hit = false;
+        for (var k = 0; k < placed.length; k++) {
+          var p = placed[k];
+          if (l < p.r + PAD && r > p.l - PAD && tp < p.b + PAD && b > p.t - PAD) {
+            hit = true; break;
+          }
+        }
+        if (hit) continue;
+        span.style.left = l.toFixed(1) + "px";
+        span.style.top = tp.toFixed(1) + "px";
+        placed.push({ l: l, t: tp, r: r, b: b });
+        ok = true; placedCount++;
+        break;
+      }
+      if (!ok) container.removeChild(span); // couldn't fit — drop the rarest
+    });
+  }
+
+  // start (DOM is already parsed — this runs after data.js loads at body end)
+  // Ambient floating petals disabled for now — re-enable by uncommenting.
+  // seedHearts();
+  var wcEl = document.getElementById("wordcloud");
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { buildWordCloud(wcEl, S.wordCloud); });
+  } else {
+    setTimeout(function () { buildWordCloud(wcEl, S.wordCloud); }, 350);
+  }
+  goTo(0);
+}
+
+// Load data.js fresh every time (cache-buster), THEN boot. This guarantees a
+// stale cached data.js can never desync from the markup and blank the page.
+(function () {
+  var tag = document.createElement("script");
+  tag.src = "data.js?t=" + Date.now();
+  tag.onload = bootAnniversary;
+  tag.onerror = bootAnniversary; // boot with built-in fallback if missing
+  document.head.appendChild(tag);
+})();
+</script>
+</body>
+</html>
